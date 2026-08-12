@@ -76,16 +76,27 @@ cd ECommerceAPI
 
 Crie ou ajuste o arquivo `application.yaml` (ou variáveis de sistema) com suas credenciais:
 
-```properties
+```yaml
 # Banco de Dados
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/ecommerce_db
-SPRING_DATASOURCE_USERNAME=postgres
-SPRING_DATASOURCE_PASSWORD=postgres
+  spring:
+    datasource:
+      url: jdbc:postgresql://localhost:5432/ecommerce_db
+      username: postgres
+      password: postgres
 
 # JWT
-JWT_SECRET=sua_chave_secreta_jwt_aqui
+  api:
+    security:
+      token:
+        secret: ${JWT_SECRET:my-secret-key}
 
 # Stripe
+  stripe:
+    api-key: ${STRIPE_SECRET_KEY}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET}
+```
+```env
+# .env
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 ```
