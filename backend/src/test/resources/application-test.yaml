@@ -1,0 +1,18 @@
+api:
+  security:
+    token:
+      secret: test-jwt-secret-key
+
+aws:
+  s3:
+    endpoint-url: http://localhost:9000
+    region: us-east-1
+    access-key: test-access-key
+    secret-key: test-secret-key
+    bucket-name: produtos-test
+
+stripe:
+  api-key: ${STRIPE_SECRET_KEY:sk_test_fake_secret_key}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_test_fake_webhook_secret}
+  success-url: "http://localhost:8080/api/v1/swagger-ui/index.html?status=sucesso"
+  cancel-url: "http://localhost:8080/api/v1/swagger-ui/index.html?status=cancelado"

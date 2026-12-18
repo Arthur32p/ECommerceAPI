@@ -1,35 +1,113 @@
 package io.github.arthur32p.ECommerceAPI.service;
 
+import com.stripe.exception.StripeException;
+import com.stripe.model.checkout.Session;
+import com.stripe.net.Webhook;
+import io.github.arthur32p.ECommerceAPI.exceptions.CarrinhoVazioException;
+import io.github.arthur32p.ECommerceAPI.exceptions.EstoqueInsuficienteException;
+import io.github.arthur32p.ECommerceAPI.model.*;
 import io.github.arthur32p.ECommerceAPI.repository.CarrinhoRepository;
 import io.github.arthur32p.ECommerceAPI.repository.PedidoRepository;
 import io.github.arthur32p.ECommerceAPI.repository.ProdutoRepository;
 import io.github.arthur32p.ECommerceAPI.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 @ExtendWith(MockitoExtension.class)
-@RequiredArgsConstructor
-public class PedidoServiceTeste {
+public class PedidoServiceTest {
 
     @Mock
-    private final PedidoRepository pedidoRepository;
+    private PedidoRepository pedidoRepository;
 
     @Mock
-    private final CarrinhoRepository carrinhoRepository;
+    private CarrinhoRepository carrinhoRepository;
 
     @Mock
-    private final ProdutoRepository produtoRepository;
+    private ProdutoRepository produtoRepository;
 
     @Mock
-    private final PaymentService paymentService;
+    private PaymentService paymentService;
 
     @Mock
-    private final UserRepository userRepository;
+    private UserRepository userRepository;
 
     @InjectMocks
-    private final PedidoService service;
+    private PedidoService service;
+
+    @Test
+    void deveLancarExcecaoQuandoCarrinhoEstiverVazio(){
+        Carrinho carrinho = new Carrinho();
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER, carrinho);
+        UserAuthenticated userAuthenticated = new UserAuthenticated(user);
+
+        when(userRepository.findById(userAuthenticated.getId())).thenReturn(Optional.of(user));
+        when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
+
+        assertThrows(CarrinhoVazioException.class, () -> service.realizarCheckout(userAuthenticated));
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoEstoqueForInsuficiente(){
+        Produto produto = new Produto(UUID.randomUUID(), "leite", "leite", BigDecimal.valueOf(2), 2, "www.com", true);
+        ItemCarrinho itemCarrinho = new ItemCarrinho();
+        itemCarrinho.setProduto(produto);
+        itemCarrinho.setQuantidade(6);
+        Carrinho carrinho = new Carrinho();
+        List<ItemCarrinho> list = new ArrayList<>();
+        list.add(itemCarrinho);
+        carrinho.setItens(list);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER, carrinho);
+        UserAuthenticated userAuthenticated = new UserAuthenticated(user);
+        carrinho.setUser(user);
+
+        when(userRepository.findById(userAuthenticated.getId())).thenReturn(Optional.of(user));
+        when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
+
+        assertThrows(EstoqueInsuficienteException.class, () -> service.realizarCheckout(userAuthenticated));
+    }
+
+    @Test
+    void deveRealizarCheckoutComSucesso() throws StripeException {
+        Produto produto = new Produto(UUID.randomUUID(), "leite", "leite", BigDecimal.valueOf(50.00), 10, "www.com", true);
+        ItemCarrinho itemCarrinho = new ItemCarrinho();
+        itemCarrinho.setProduto(produto);
+        itemCarrinho.setQuantidade(3);
+        Carrinho carrinho = new Carrinho();
+        List<ItemCarrinho> list = new ArrayList<>();
+        list.add(itemCarrinho);
+        carrinho.setItens(list);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER, carrinho);
+        UserAuthenticated userAuthenticated = new UserAuthenticated(user);
+        carrinho.setUser(user);
+
+        when(userRepository.findById(userAuthenticated.getId())).thenReturn(Optional.of(user));
+        when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
+        when(pedidoRepository.save(any(Pedido.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Session session = mock(Session.class);
+
+        when(session.getId()).thenReturn("cs_test_123");
+        when(session.getUrl()).thenReturn("https://checkout.stripe.com/pay/cs_test_123");
+        when(paymentService.criarSessaoCheckout(any(Pedido.class))).thenReturn(session);
+
+        var response = service.realizarCheckout(userAuthenticated);
+
+        assertEquals("https://checkout.stripe.com/pay/cs_test_123", response.urlPagamento());
+        assertEquals(7, produto.getQuantidadeEstoque());
+        assertTrue(carrinho.getItens().isEmpty());
+    }
 
 }
