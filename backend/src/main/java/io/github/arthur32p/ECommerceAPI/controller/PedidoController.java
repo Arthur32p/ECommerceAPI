@@ -2,7 +2,7 @@ package io.github.arthur32p.ECommerceAPI.controller;
 
 import com.stripe.exception.StripeException;
 import io.github.arthur32p.ECommerceAPI.dto.CheckoutResponse;
-import io.github.arthur32p.ECommerceAPI.model.UserAuthenticated;
+import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
 import io.github.arthur32p.ECommerceAPI.service.PedidoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

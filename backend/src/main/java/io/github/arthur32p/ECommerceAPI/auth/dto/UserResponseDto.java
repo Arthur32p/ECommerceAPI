@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.dto;
+package io.github.arthur32p.ECommerceAPI.auth.dto;
 
 import java.util.UUID;
 

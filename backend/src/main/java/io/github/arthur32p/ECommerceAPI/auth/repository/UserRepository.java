@@ -1,6 +1,6 @@
-package io.github.arthur32p.ECommerceAPI.repository;
+package io.github.arthur32p.ECommerceAPI.auth.repository;
 
-import io.github.arthur32p.ECommerceAPI.model.User;
+import io.github.arthur32p.ECommerceAPI.auth.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

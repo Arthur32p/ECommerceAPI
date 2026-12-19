@@ -1,8 +1,8 @@
-package io.github.arthur32p.ECommerceAPI.mapper;
+package io.github.arthur32p.ECommerceAPI.auth.mapper;
 
-import io.github.arthur32p.ECommerceAPI.dto.RegisterRequestDto;
-import io.github.arthur32p.ECommerceAPI.dto.UserResponseDto;
-import io.github.arthur32p.ECommerceAPI.model.User;
+import io.github.arthur32p.ECommerceAPI.auth.dto.RegisterRequestDto;
+import io.github.arthur32p.ECommerceAPI.auth.dto.UserResponseDto;
+import io.github.arthur32p.ECommerceAPI.auth.model.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

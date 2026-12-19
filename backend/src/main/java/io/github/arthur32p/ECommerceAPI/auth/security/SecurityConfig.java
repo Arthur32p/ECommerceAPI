@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.security;
+package io.github.arthur32p.ECommerceAPI.auth.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

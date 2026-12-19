@@ -1,7 +1,7 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.auth.service;
 
-import io.github.arthur32p.ECommerceAPI.model.UserAuthenticated;
-import io.github.arthur32p.ECommerceAPI.repository.UserRepository;
+import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
+import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

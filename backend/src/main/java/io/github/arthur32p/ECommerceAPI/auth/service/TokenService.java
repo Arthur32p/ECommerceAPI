@@ -1,11 +1,10 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.auth.service;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
-import io.github.arthur32p.ECommerceAPI.model.User;
-import io.github.arthur32p.ECommerceAPI.model.UserAuthenticated;
+import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

@@ -1,5 +1,9 @@
 package io.github.arthur32p.ECommerceAPI.service;
 
+import io.github.arthur32p.ECommerceAPI.auth.model.Role;
+import io.github.arthur32p.ECommerceAPI.auth.model.User;
+import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
+import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
 import io.github.arthur32p.ECommerceAPI.dto.AtualizarQuantidadeItemDto;
 import io.github.arthur32p.ECommerceAPI.dto.CarrinhoResponseDto;
 import io.github.arthur32p.ECommerceAPI.dto.ItemCarrinhoRequestDto;
@@ -9,7 +13,6 @@ import io.github.arthur32p.ECommerceAPI.model.*;
 import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import io.github.arthur32p.ECommerceAPI.repository.CarrinhoRepository;
 import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
-import io.github.arthur32p.ECommerceAPI.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

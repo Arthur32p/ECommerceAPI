@@ -2,6 +2,9 @@ package io.github.arthur32p.ECommerceAPI.service;
 
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
+import io.github.arthur32p.ECommerceAPI.auth.model.User;
+import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
+import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
 import io.github.arthur32p.ECommerceAPI.dto.CheckoutResponse;
 import io.github.arthur32p.ECommerceAPI.exceptions.CarrinhoVazioException;
 import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
@@ -10,7 +13,6 @@ import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import io.github.arthur32p.ECommerceAPI.repository.CarrinhoRepository;
 import io.github.arthur32p.ECommerceAPI.repository.PedidoRepository;
 import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
-import io.github.arthur32p.ECommerceAPI.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

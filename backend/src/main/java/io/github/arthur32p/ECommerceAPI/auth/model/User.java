@@ -1,5 +1,6 @@
-package io.github.arthur32p.ECommerceAPI.model;
+package io.github.arthur32p.ECommerceAPI.auth.model;
 
+import io.github.arthur32p.ECommerceAPI.model.Carrinho;
 import jakarta.persistence.*;
 import lombok.*;
 

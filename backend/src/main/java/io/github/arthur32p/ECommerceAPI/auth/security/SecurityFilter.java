@@ -1,8 +1,8 @@
-package io.github.arthur32p.ECommerceAPI.security;
+package io.github.arthur32p.ECommerceAPI.auth.security;
 
-import io.github.arthur32p.ECommerceAPI.model.UserAuthenticated;
-import io.github.arthur32p.ECommerceAPI.repository.UserRepository;
-import io.github.arthur32p.ECommerceAPI.service.TokenService;
+import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
+import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
+import io.github.arthur32p.ECommerceAPI.auth.service.TokenService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

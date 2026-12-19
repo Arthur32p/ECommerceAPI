@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.model;
+package io.github.arthur32p.ECommerceAPI.auth.model;
 
 public enum Role {
     ADMIN("admin"),

@@ -1,11 +1,11 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.auth.service;
 
-import io.github.arthur32p.ECommerceAPI.dto.RegisterRequestDto;
-import io.github.arthur32p.ECommerceAPI.dto.UserResponseDto;
-import io.github.arthur32p.ECommerceAPI.mapper.UserMapper;
-import io.github.arthur32p.ECommerceAPI.model.Role;
-import io.github.arthur32p.ECommerceAPI.model.User;
-import io.github.arthur32p.ECommerceAPI.repository.UserRepository;
+import io.github.arthur32p.ECommerceAPI.auth.dto.RegisterRequestDto;
+import io.github.arthur32p.ECommerceAPI.auth.dto.UserResponseDto;
+import io.github.arthur32p.ECommerceAPI.auth.mapper.UserMapper;
+import io.github.arthur32p.ECommerceAPI.auth.model.Role;
+import io.github.arthur32p.ECommerceAPI.auth.model.User;
+import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
