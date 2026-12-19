@@ -1,10 +1,10 @@
-package io.github.arthur32p.ECommerceAPI.controller;
+package io.github.arthur32p.ECommerceAPI.carrinho.controller;
 
-import io.github.arthur32p.ECommerceAPI.dto.AtualizarQuantidadeItemDto;
-import io.github.arthur32p.ECommerceAPI.dto.CarrinhoResponseDto;
-import io.github.arthur32p.ECommerceAPI.dto.ItemCarrinhoRequestDto;
 import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
-import io.github.arthur32p.ECommerceAPI.service.CarrinhoService;
+import io.github.arthur32p.ECommerceAPI.carrinho.dto.AtualizarQuantidadeItemDto;
+import io.github.arthur32p.ECommerceAPI.carrinho.dto.CarrinhoResponseDto;
+import io.github.arthur32p.ECommerceAPI.carrinho.dto.ItemCarrinhoRequestDto;
+import io.github.arthur32p.ECommerceAPI.carrinho.service.CarrinhoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

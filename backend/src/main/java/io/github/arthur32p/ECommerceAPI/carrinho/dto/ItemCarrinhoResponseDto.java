@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.dto;
+package io.github.arthur32p.ECommerceAPI.carrinho.dto;
 
 import java.math.BigDecimal;
 import java.util.UUID;

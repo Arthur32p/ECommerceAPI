@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.model;
+package io.github.arthur32p.ECommerceAPI.carrinho.model;
 
 import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import jakarta.persistence.*;
