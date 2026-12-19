@@ -1,9 +1,9 @@
-package io.github.arthur32p.ECommerceAPI.controller.common;
+package io.github.arthur32p.ECommerceAPI.shared.exception;
 
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
-import io.github.arthur32p.ECommerceAPI.dto.ErrorResponse;
-import io.github.arthur32p.ECommerceAPI.dto.FieldErrorDto;
+import io.github.arthur32p.ECommerceAPI.shared.dto.ErrorResponse;
+import io.github.arthur32p.ECommerceAPI.shared.dto.FieldErrorDto;
 import io.github.arthur32p.ECommerceAPI.exceptions.CarrinhoVazioException;
 import io.github.arthur32p.ECommerceAPI.exceptions.EstoqueInsuficienteException;
 import jakarta.persistence.EntityNotFoundException;

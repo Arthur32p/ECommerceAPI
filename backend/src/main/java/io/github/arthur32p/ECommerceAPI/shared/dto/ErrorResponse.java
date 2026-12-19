@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.dto;
+package io.github.arthur32p.ECommerceAPI.shared.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.http.HttpStatus;

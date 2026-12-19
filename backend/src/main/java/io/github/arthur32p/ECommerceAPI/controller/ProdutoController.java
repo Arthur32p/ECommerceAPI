@@ -1,6 +1,6 @@
 package io.github.arthur32p.ECommerceAPI.controller;
 
-import io.github.arthur32p.ECommerceAPI.controller.common.GenericController;
+import io.github.arthur32p.ECommerceAPI.shared.controller.GenericController;
 import io.github.arthur32p.ECommerceAPI.dto.ProdutoRequestDto;
 import io.github.arthur32p.ECommerceAPI.dto.ProdutoResponseDto;
 import io.github.arthur32p.ECommerceAPI.service.ProdutoService;

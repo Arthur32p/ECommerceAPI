@@ -1,11 +1,10 @@
 package io.github.arthur32p.ECommerceAPI.controller;
 
-import io.github.arthur32p.ECommerceAPI.controller.common.GenericController;
+import io.github.arthur32p.ECommerceAPI.shared.controller.GenericController;
 import io.github.arthur32p.ECommerceAPI.dto.LoginRequestDto;
 import io.github.arthur32p.ECommerceAPI.dto.RegisterRequestDto;
 import io.github.arthur32p.ECommerceAPI.dto.TokenResponseDto;
 import io.github.arthur32p.ECommerceAPI.dto.UserResponseDto;
-import io.github.arthur32p.ECommerceAPI.model.User;
 import io.github.arthur32p.ECommerceAPI.model.UserAuthenticated;
 import io.github.arthur32p.ECommerceAPI.service.TokenService;
 import io.github.arthur32p.ECommerceAPI.service.UserService;

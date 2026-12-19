@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.controller.common;
+package io.github.arthur32p.ECommerceAPI.shared.controller;
 
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
