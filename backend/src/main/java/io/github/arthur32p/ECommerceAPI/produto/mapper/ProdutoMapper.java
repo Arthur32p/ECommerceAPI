@@ -1,8 +1,8 @@
-package io.github.arthur32p.ECommerceAPI.mapper;
+package io.github.arthur32p.ECommerceAPI.produto.mapper;
 
-import io.github.arthur32p.ECommerceAPI.dto.ProdutoRequestDto;
-import io.github.arthur32p.ECommerceAPI.dto.ProdutoResponseDto;
-import io.github.arthur32p.ECommerceAPI.model.Produto;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoRequestDto;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoResponseDto;
+import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

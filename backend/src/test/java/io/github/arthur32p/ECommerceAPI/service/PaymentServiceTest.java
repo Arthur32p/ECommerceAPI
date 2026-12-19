@@ -9,7 +9,7 @@ import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
 import io.github.arthur32p.ECommerceAPI.model.ItemPedido;
 import io.github.arthur32p.ECommerceAPI.model.Pedido;
-import io.github.arthur32p.ECommerceAPI.model.Produto;
+import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import io.github.arthur32p.ECommerceAPI.model.StatusPedido;
 import io.github.arthur32p.ECommerceAPI.repository.PedidoRepository;
 import jakarta.persistence.EntityNotFoundException;

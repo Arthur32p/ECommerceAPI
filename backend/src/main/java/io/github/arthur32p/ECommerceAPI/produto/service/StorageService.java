@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.produto.service;
 
 import org.springframework.web.multipart.MultipartFile;
 

@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.produto.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;

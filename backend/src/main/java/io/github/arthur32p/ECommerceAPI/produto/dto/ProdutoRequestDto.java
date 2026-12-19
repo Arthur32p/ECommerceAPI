@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.dto;
+package io.github.arthur32p.ECommerceAPI.produto.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

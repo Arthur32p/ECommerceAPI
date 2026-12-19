@@ -5,7 +5,7 @@ import com.stripe.exception.StripeException;
 import io.github.arthur32p.ECommerceAPI.shared.dto.ErrorResponse;
 import io.github.arthur32p.ECommerceAPI.shared.dto.FieldErrorDto;
 import io.github.arthur32p.ECommerceAPI.exceptions.CarrinhoVazioException;
-import io.github.arthur32p.ECommerceAPI.exceptions.EstoqueInsuficienteException;
+import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;

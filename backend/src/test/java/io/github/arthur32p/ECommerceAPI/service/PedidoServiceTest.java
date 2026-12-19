@@ -2,13 +2,13 @@ package io.github.arthur32p.ECommerceAPI.service;
 
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
-import com.stripe.net.Webhook;
 import io.github.arthur32p.ECommerceAPI.exceptions.CarrinhoVazioException;
-import io.github.arthur32p.ECommerceAPI.exceptions.EstoqueInsuficienteException;
+import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
 import io.github.arthur32p.ECommerceAPI.model.*;
+import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import io.github.arthur32p.ECommerceAPI.repository.CarrinhoRepository;
 import io.github.arthur32p.ECommerceAPI.repository.PedidoRepository;
-import io.github.arthur32p.ECommerceAPI.repository.ProdutoRepository;
+import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
 import io.github.arthur32p.ECommerceAPI.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,5 +1,6 @@
 package io.github.arthur32p.ECommerceAPI.model;
 
+import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

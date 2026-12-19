@@ -1,13 +1,12 @@
 package io.github.arthur32p.ECommerceAPI.model;
 
+import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Entity

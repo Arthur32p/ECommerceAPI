@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.config;
+package io.github.arthur32p.ECommerceAPI.produto.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

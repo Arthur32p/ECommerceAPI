@@ -1,9 +1,9 @@
-package io.github.arthur32p.ECommerceAPI.controller;
+package io.github.arthur32p.ECommerceAPI.produto.controller;
 
 import io.github.arthur32p.ECommerceAPI.shared.controller.GenericController;
-import io.github.arthur32p.ECommerceAPI.dto.ProdutoRequestDto;
-import io.github.arthur32p.ECommerceAPI.dto.ProdutoResponseDto;
-import io.github.arthur32p.ECommerceAPI.service.ProdutoService;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoRequestDto;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoResponseDto;
+import io.github.arthur32p.ECommerceAPI.produto.service.ProdutoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

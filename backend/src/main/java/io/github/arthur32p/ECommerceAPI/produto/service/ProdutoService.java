@@ -1,10 +1,10 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.produto.service;
 
-import io.github.arthur32p.ECommerceAPI.dto.ProdutoRequestDto;
-import io.github.arthur32p.ECommerceAPI.dto.ProdutoResponseDto;
-import io.github.arthur32p.ECommerceAPI.mapper.ProdutoMapper;
-import io.github.arthur32p.ECommerceAPI.model.Produto;
-import io.github.arthur32p.ECommerceAPI.repository.ProdutoRepository;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoRequestDto;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoResponseDto;
+import io.github.arthur32p.ECommerceAPI.produto.mapper.ProdutoMapper;
+import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
+import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
