@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.pedido.service;
 
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
@@ -9,11 +9,14 @@ import io.github.arthur32p.ECommerceAPI.carrinho.exception.CarrinhoVazioExceptio
 import io.github.arthur32p.ECommerceAPI.carrinho.model.Carrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.model.ItemCarrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.repository.CarrinhoRepository;
-import io.github.arthur32p.ECommerceAPI.dto.CheckoutResponse;
+import io.github.arthur32p.ECommerceAPI.pagamento.dto.CheckoutResponse;
+import io.github.arthur32p.ECommerceAPI.pagamento.service.PaymentService;
+import io.github.arthur32p.ECommerceAPI.pedido.model.ItemPedido;
+import io.github.arthur32p.ECommerceAPI.pedido.model.Pedido;
+import io.github.arthur32p.ECommerceAPI.pedido.model.StatusPedido;
+import io.github.arthur32p.ECommerceAPI.pedido.repository.PedidoRepository;
 import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
-import io.github.arthur32p.ECommerceAPI.model.*;
 import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
-import io.github.arthur32p.ECommerceAPI.repository.PedidoRepository;
 import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;

@@ -1,9 +1,9 @@
-package io.github.arthur32p.ECommerceAPI.controller;
+package io.github.arthur32p.ECommerceAPI.pedido.controller;
 
 import com.stripe.exception.StripeException;
-import io.github.arthur32p.ECommerceAPI.dto.CheckoutResponse;
 import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
-import io.github.arthur32p.ECommerceAPI.service.PedidoService;
+import io.github.arthur32p.ECommerceAPI.pagamento.dto.CheckoutResponse;
+import io.github.arthur32p.ECommerceAPI.pedido.service.PedidoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

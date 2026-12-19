@@ -10,10 +10,12 @@ import io.github.arthur32p.ECommerceAPI.carrinho.exception.CarrinhoVazioExceptio
 import io.github.arthur32p.ECommerceAPI.carrinho.model.Carrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.model.ItemCarrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.repository.CarrinhoRepository;
+import io.github.arthur32p.ECommerceAPI.pagamento.service.PaymentService;
+import io.github.arthur32p.ECommerceAPI.pedido.model.Pedido;
+import io.github.arthur32p.ECommerceAPI.pedido.repository.PedidoRepository;
+import io.github.arthur32p.ECommerceAPI.pedido.service.PedidoService;
 import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
-import io.github.arthur32p.ECommerceAPI.model.*;
 import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
-import io.github.arthur32p.ECommerceAPI.repository.PedidoRepository;
 import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

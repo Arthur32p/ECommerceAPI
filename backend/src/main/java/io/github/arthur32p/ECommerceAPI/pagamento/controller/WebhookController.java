@@ -1,7 +1,7 @@
-package io.github.arthur32p.ECommerceAPI.controller;
+package io.github.arthur32p.ECommerceAPI.pagamento.controller;
 
 import com.stripe.exception.SignatureVerificationException;
-import io.github.arthur32p.ECommerceAPI.service.PaymentService;
+import io.github.arthur32p.ECommerceAPI.pagamento.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

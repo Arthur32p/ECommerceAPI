@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.config;
+package io.github.arthur32p.ECommerceAPI.pagamento.config;
 
 import com.stripe.Stripe;
 import jakarta.annotation.PostConstruct;

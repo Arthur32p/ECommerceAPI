@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.model;
+package io.github.arthur32p.ECommerceAPI.pedido.model;
 
 public enum StatusPedido {
     PENDENTE,

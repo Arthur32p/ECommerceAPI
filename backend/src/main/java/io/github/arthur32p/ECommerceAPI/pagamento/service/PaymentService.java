@@ -1,4 +1,4 @@
-package io.github.arthur32p.ECommerceAPI.service;
+package io.github.arthur32p.ECommerceAPI.pagamento.service;
 
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
@@ -6,10 +6,10 @@ import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
-import io.github.arthur32p.ECommerceAPI.model.ItemPedido;
-import io.github.arthur32p.ECommerceAPI.model.Pedido;
-import io.github.arthur32p.ECommerceAPI.model.StatusPedido;
-import io.github.arthur32p.ECommerceAPI.repository.PedidoRepository;
+import io.github.arthur32p.ECommerceAPI.pedido.model.ItemPedido;
+import io.github.arthur32p.ECommerceAPI.pedido.model.Pedido;
+import io.github.arthur32p.ECommerceAPI.pedido.model.StatusPedido;
+import io.github.arthur32p.ECommerceAPI.pedido.repository.PedidoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
