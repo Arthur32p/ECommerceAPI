@@ -33,7 +33,7 @@ class TokenServiceTest {
 
     @Test
     void deveGerarTokenValidoComSubjectCorreto() {
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, null);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         String token = tokenService.generateToken(userAuthenticated);

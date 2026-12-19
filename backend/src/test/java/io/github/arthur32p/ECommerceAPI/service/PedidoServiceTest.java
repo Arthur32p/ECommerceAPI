@@ -57,7 +57,7 @@ public class PedidoServiceTest {
     @Test
     void deveLancarExcecaoQuandoCarrinhoEstiverVazio(){
         Carrinho carrinho = new Carrinho();
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         when(userRepository.findById(userAuthenticated.getId())).thenReturn(Optional.of(user));
@@ -76,7 +76,7 @@ public class PedidoServiceTest {
         List<ItemCarrinho> list = new ArrayList<>();
         list.add(itemCarrinho);
         carrinho.setItens(list);
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
         carrinho.setUser(user);
 
@@ -96,7 +96,7 @@ public class PedidoServiceTest {
         List<ItemCarrinho> list = new ArrayList<>();
         list.add(itemCarrinho);
         carrinho.setItens(list);
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "teste", Role.USER);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
         carrinho.setUser(user);
 

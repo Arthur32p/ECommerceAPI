@@ -53,7 +53,7 @@ class CarrinhoServiceTest {
     void deveAdicionarProdutoNovoQuandoEstoqueForSuficiente() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -80,7 +80,7 @@ class CarrinhoServiceTest {
 
     @Test
     void deveCriarNovoCarrinhoEAdicionarItemQuandoUsuarioNaoPossuirCarrinho() {
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, null);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
         Produto produto = new Produto(UUID.randomUUID(), "Mouse", "Mouse Gamer", new BigDecimal("80.00"), 5, "https://img.com/2", true);
         ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.getId(), 2);
@@ -104,7 +104,7 @@ class CarrinhoServiceTest {
     void deveSomarQuantidadeQuandoProdutoJaExistirNoCarrinho() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -134,7 +134,7 @@ class CarrinhoServiceTest {
     void deveLancarExcecaoQuandoQuantidadeAdicionadaExcederEstoqueDisponivel() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -158,7 +158,7 @@ class CarrinhoServiceTest {
     void deveLancarExcecaoQuandoProdutoNaoForEncontradoAoAdicionarItem() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -178,7 +178,7 @@ class CarrinhoServiceTest {
     void deveAtualizarQuantidadeItemQuandoEstoqueForSuficiente() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -207,7 +207,7 @@ class CarrinhoServiceTest {
     void deveLancarExcecaoQuandoQuantidadeAtualizadaExcederEstoqueDisponivel() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -231,7 +231,7 @@ class CarrinhoServiceTest {
     void deveLancarExcecaoQuandoItemNaoForEncontradoAoAtualizarQuantidade() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -250,7 +250,7 @@ class CarrinhoServiceTest {
     void deveRemoverItemDoCarrinhoQuandoItemExistir() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -273,7 +273,7 @@ class CarrinhoServiceTest {
     void deveLancarExcecaoQuandoItemNaoForEncontradoAoRemoverDoCarrinho() {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, carrinho);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         carrinho.setUser(user);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
@@ -286,7 +286,7 @@ class CarrinhoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoCarrinhoNaoForEncontradoAoBuscar() {
-        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER, null);
+        User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.empty());

@@ -1,6 +1,5 @@
 package io.github.arthur32p.ECommerceAPI.auth.model;
 
-import io.github.arthur32p.ECommerceAPI.carrinho.model.Carrinho;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,7 +12,7 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = {"carrinho", "pedidos"})
+@ToString(exclude = "password")
 public class User {
 
     @Id
@@ -33,8 +32,5 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
-
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Carrinho carrinho;
 
 }
