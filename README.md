@@ -77,7 +77,7 @@ O projeto é organizado em módulos isolados por domínio de negócio (`auth`, `
 
 - Java 21 instalado.
 - Docker e Docker Compose configurados.
-- Chaves de API do Stripe (Chave Secreta e Segredo do Webhook).
+- Chaves de API do Stripe (Chave Secreta e Secret do Webhook).
 
 ### Passo a Passo
 
