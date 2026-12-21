@@ -1,8 +1,6 @@
 package io.github.arthur32p.ECommerceAPI.carrinho.service;
 
-import io.github.arthur32p.ECommerceAPI.auth.model.User;
 import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
-import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
 import io.github.arthur32p.ECommerceAPI.carrinho.dto.AtualizarQuantidadeItemDto;
 import io.github.arthur32p.ECommerceAPI.carrinho.dto.CarrinhoResponseDto;
 import io.github.arthur32p.ECommerceAPI.carrinho.dto.ItemCarrinhoRequestDto;
@@ -10,9 +8,8 @@ import io.github.arthur32p.ECommerceAPI.carrinho.mapper.CarrinhoMapper;
 import io.github.arthur32p.ECommerceAPI.carrinho.model.Carrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.model.ItemCarrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.repository.CarrinhoRepository;
-import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
-import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
-import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoResumDto;
+import io.github.arthur32p.ECommerceAPI.produto.service.ProdutoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,25 +24,20 @@ import java.util.UUID;
 public class CarrinhoService {
 
     private final CarrinhoRepository carrinhoRepository;
-    private final ProdutoRepository produtoRepository;
+    private final ProdutoService produtoService;
     private final CarrinhoMapper carrinhoMapper;
-    private final UserRepository userRepository;
 
     @Transactional
     public CarrinhoResponseDto adicionarItem(UserAuthenticated userAuthenticated, ItemCarrinhoRequestDto dto) {
         Carrinho carrinho = carrinhoRepository.findByUserId(userAuthenticated.getId())
                 .orElseGet(() -> {
-                    User userReference = userRepository.getReferenceById(userAuthenticated.getId());
                     Carrinho novoCarrinho = new Carrinho();
-                    novoCarrinho.setUser(userReference);
+                    novoCarrinho.setUserId(userAuthenticated.getId());
                     return carrinhoRepository.save(novoCarrinho);
                 });
 
-        Produto produto = produtoRepository.findById(dto.produtoId())
-                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado"));
-
         Optional<ItemCarrinho> itemExistente = carrinho.getItens().stream()
-                .filter(item -> item.getProduto().getId().equals(produto.getId()))
+                .filter(item -> item.getProdutoId().equals(dto.produtoId()))
                 .findFirst();
 
         int quantidadeTotal = dto.quantidade();
@@ -53,9 +45,7 @@ public class CarrinhoService {
             quantidadeTotal += itemExistente.get().getQuantidade();
         }
 
-        if (produto.getQuantidadeEstoque() < quantidadeTotal) {
-            throw new EstoqueInsuficienteException("Estoque insuficiente para o produto: " + produto.getNome());
-        }
+        ProdutoResumDto produto = produtoService.buscarPorIdValidandoEstoque(dto.produtoId(), quantidadeTotal);
 
         if (itemExistente.isPresent()) {
             ItemCarrinho item = itemExistente.get();
@@ -63,9 +53,10 @@ public class CarrinhoService {
         } else {
             ItemCarrinho novoItem = new ItemCarrinho();
             novoItem.setCarrinho(carrinho);
-            novoItem.setProduto(produto);
+            novoItem.setProdutoId(produto.id());
+            novoItem.setNomeProduto(produto.nome());
             novoItem.setQuantidade(dto.quantidade());
-            novoItem.setPrecoUnitario(produto.getPreco());
+            novoItem.setPrecoUnitario(produto.preco());
             carrinho.getItens().add(novoItem);
         }
 
@@ -93,9 +84,7 @@ public class CarrinhoService {
                 .findFirst()
                 .orElseThrow(() -> new EntityNotFoundException("Item não encontrado no carrinho"));
 
-        if (item.getProduto().getQuantidadeEstoque() < dto.quantidade()) {
-            throw new EstoqueInsuficienteException("Estoque insuficiente para o produto: " + item.getProduto().getNome());
-        }
+        produtoService.buscarPorIdValidandoEstoque(item.getProdutoId(), dto.quantidade());
 
         item.setQuantidade(dto.quantidade());
 
@@ -126,5 +115,20 @@ public class CarrinhoService {
                 .map(ItemCarrinho::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         carrinho.setValorTotal(total);
+    }
+
+    @Transactional(readOnly = true)
+    public Carrinho buscarEntidadePorUserId(UUID userId) {
+        return carrinhoRepository.findByUserId(userId)
+                .orElseThrow(() -> new EntityNotFoundException("Carrinho não encontrado"));
+    }
+
+    @Transactional
+    public void limparCarrinho(UUID userId) {
+        Carrinho carrinho = carrinhoRepository.findByUserId(userId)
+                .orElseThrow(() -> new EntityNotFoundException("Carrinho não encontrado"));
+        carrinho.getItens().clear();
+        carrinho.setValorTotal(BigDecimal.ZERO);
+        carrinhoRepository.save(carrinho);
     }
 }

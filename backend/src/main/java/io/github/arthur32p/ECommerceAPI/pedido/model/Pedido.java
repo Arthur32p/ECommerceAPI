@@ -1,6 +1,5 @@
 package io.github.arthur32p.ECommerceAPI.pedido.model;
 
-import io.github.arthur32p.ECommerceAPI.auth.model.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,9 +22,8 @@ public class Pedido {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
 
     @Enumerated(value = EnumType.STRING)
     @Column(nullable = false)

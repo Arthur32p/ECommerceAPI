@@ -4,11 +4,10 @@ import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import io.github.arthur32p.ECommerceAPI.shared.dto.ErrorResponse;
 import io.github.arthur32p.ECommerceAPI.shared.dto.FieldErrorDto;
-import io.github.arthur32p.ECommerceAPI.carrinho.exception.CarrinhoVazioException;
-import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -90,16 +89,14 @@ public class GlobalExceptionHandler {
         return ErrorResponse.internalError("Ocorreu um erro interno inesperado no servidor.");
     }
 
-    @ExceptionHandler(CarrinhoVazioException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handlerCarrinhoVazioException(CarrinhoVazioException e) {
-        return ErrorResponse.badRequest(e.getMessage());
-    }
-
-    @ExceptionHandler(EstoqueInsuficienteException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handlerEstoqueInsuficienteException(EstoqueInsuficienteException e) {
-        return ErrorResponse.badRequest(e.getMessage());
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> handlerBusinessException(BusinessException e) {
+        ErrorResponse error = new ErrorResponse(
+                e.getStatus().value(),
+                e.getMessage(),
+                List.of()
+        );
+        return ResponseEntity.status(e.getStatus()).body(error);
     }
 
     @ExceptionHandler(SignatureVerificationException.class)

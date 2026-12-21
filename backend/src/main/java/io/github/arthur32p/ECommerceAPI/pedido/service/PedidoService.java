@@ -2,24 +2,24 @@ package io.github.arthur32p.ECommerceAPI.pedido.service;
 
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
-import io.github.arthur32p.ECommerceAPI.auth.model.User;
 import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
-import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
 import io.github.arthur32p.ECommerceAPI.carrinho.exception.CarrinhoVazioException;
 import io.github.arthur32p.ECommerceAPI.carrinho.model.Carrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.model.ItemCarrinho;
-import io.github.arthur32p.ECommerceAPI.carrinho.repository.CarrinhoRepository;
+import io.github.arthur32p.ECommerceAPI.carrinho.service.CarrinhoService;
+import io.github.arthur32p.ECommerceAPI.pagamento.dto.CheckoutItem;
+import io.github.arthur32p.ECommerceAPI.pagamento.dto.CheckoutRequest;
 import io.github.arthur32p.ECommerceAPI.pagamento.dto.CheckoutResponse;
+import io.github.arthur32p.ECommerceAPI.pagamento.event.PagamentoConfirmadoEvent;
 import io.github.arthur32p.ECommerceAPI.pagamento.service.PaymentService;
 import io.github.arthur32p.ECommerceAPI.pedido.model.ItemPedido;
 import io.github.arthur32p.ECommerceAPI.pedido.model.Pedido;
 import io.github.arthur32p.ECommerceAPI.pedido.model.StatusPedido;
 import io.github.arthur32p.ECommerceAPI.pedido.repository.PedidoRepository;
-import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
-import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
-import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
+import io.github.arthur32p.ECommerceAPI.produto.service.ProdutoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,18 +33,13 @@ import java.util.List;
 public class PedidoService {
 
     private final PedidoRepository pedidoRepository;
-    private final CarrinhoRepository carrinhoRepository;
-    private final ProdutoRepository produtoRepository;
+    private final CarrinhoService carrinhoService;
+    private final ProdutoService produtoService;
     private final PaymentService paymentService;
-    private final UserRepository userRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public CheckoutResponse realizarCheckout(UserAuthenticated userAuthenticated) throws StripeException {
-        User user = userRepository.findById(userAuthenticated.getId())
-                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
-
-        Carrinho carrinho = carrinhoRepository.findByUserId(userAuthenticated.getId())
-                .orElseThrow(() -> new EntityNotFoundException("Carrinho não encontrado"));
+        Carrinho carrinho = carrinhoService.buscarEntidadePorUserId(userAuthenticated.getId());
 
         if (carrinho.getItens().isEmpty()) {
             throw new CarrinhoVazioException("Não é possível realizar o checkout com o carrinho vazio.");
@@ -54,35 +49,23 @@ public class PedidoService {
         List<ItemPedido> itensPedido = new ArrayList<>();
 
         Pedido pedido = new Pedido();
-        pedido.setUser(user);
+        pedido.setUserId(userAuthenticated.getId());
         pedido.setStatus(StatusPedido.PENDENTE);
         pedido.setDataCriacao(LocalDateTime.now());
 
         for (ItemCarrinho item : carrinho.getItens()) {
-            Produto produto = item.getProduto();
-
-            if (produto.getQuantidadeEstoque() < item.getQuantidade()) {
-                throw new EstoqueInsuficienteException("Estoque insuficiente para o produto: " + produto.getNome());
-            }
-
-            int novoEstoque = produto.getQuantidadeEstoque() - item.getQuantidade();
-            produto.setQuantidadeEstoque(novoEstoque);
-
-            if(novoEstoque == 0){
-                produto.setAtivo(false);
-            }
-
-            produtoRepository.save(produto);
+            produtoService.baixarEstoque(item.getProdutoId(), item.getQuantidade());
 
             ItemPedido itemPedido = new ItemPedido();
             itemPedido.setPedido(pedido);
-            itemPedido.setProduto(produto);
+            itemPedido.setProdutoId(item.getProdutoId());
+            itemPedido.setNomeProduto(item.getNomeProduto());
             itemPedido.setQuantidade(item.getQuantidade());
-            itemPedido.setPrecoUnitario(produto.getPreco());
+            itemPedido.setPrecoUnitario(item.getPrecoUnitario());
 
             itensPedido.add(itemPedido);
 
-            BigDecimal subtotal = produto.getPreco().multiply(BigDecimal.valueOf(item.getQuantidade()));
+            BigDecimal subtotal = item.getPrecoUnitario().multiply(BigDecimal.valueOf(item.getQuantidade()));
             valorTotal = valorTotal.add(subtotal);
         }
 
@@ -91,15 +74,34 @@ public class PedidoService {
 
         pedido = pedidoRepository.save(pedido);
 
-        Session session = paymentService.criarSessaoCheckout(pedido);
+        List<CheckoutItem> checkoutItens = pedido.getItens().stream()
+                .map(item -> new CheckoutItem(
+                        item.getNomeProduto(),
+                        item.getPrecoUnitario(),
+                        item.getQuantidade()
+                ))
+                .toList();
+        CheckoutRequest checkoutRequest = new CheckoutRequest(pedido.getId(), checkoutItens);
+
+        Session session = paymentService.criarSessaoCheckout(checkoutRequest);
 
         pedido.setStripePaymentIntentId(session.getId());
         pedidoRepository.save(pedido);
 
-        carrinho.getItens().clear();
-        carrinho.setValorTotal(BigDecimal.ZERO);
-        carrinhoRepository.save(carrinho);
+        carrinhoService.limparCarrinho(userAuthenticated.getId());
 
         return new CheckoutResponse(pedido.getId(), session.getUrl());
+    }
+
+    @EventListener
+    @Transactional
+    public void onPagamentoConfirmado(PagamentoConfirmadoEvent event) {
+        Pedido pedido = pedidoRepository.findByStripePaymentIntentId(event.stripeSessionId())
+                .orElseThrow(() -> new EntityNotFoundException("Pedido não localizado para o ID de sessão: " + event.stripeSessionId()));
+
+        if (pedido.getStatus() == StatusPedido.PENDENTE) {
+            pedido.setStatus(StatusPedido.PAGO);
+            pedidoRepository.save(pedido);
+        }
     }
 }

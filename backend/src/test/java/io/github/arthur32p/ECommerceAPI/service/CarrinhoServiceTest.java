@@ -3,7 +3,6 @@ package io.github.arthur32p.ECommerceAPI.service;
 import io.github.arthur32p.ECommerceAPI.auth.model.Role;
 import io.github.arthur32p.ECommerceAPI.auth.model.User;
 import io.github.arthur32p.ECommerceAPI.auth.model.UserAuthenticated;
-import io.github.arthur32p.ECommerceAPI.auth.repository.UserRepository;
 import io.github.arthur32p.ECommerceAPI.carrinho.dto.AtualizarQuantidadeItemDto;
 import io.github.arthur32p.ECommerceAPI.carrinho.dto.CarrinhoResponseDto;
 import io.github.arthur32p.ECommerceAPI.carrinho.dto.ItemCarrinhoRequestDto;
@@ -12,12 +11,13 @@ import io.github.arthur32p.ECommerceAPI.carrinho.model.Carrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.model.ItemCarrinho;
 import io.github.arthur32p.ECommerceAPI.carrinho.repository.CarrinhoRepository;
 import io.github.arthur32p.ECommerceAPI.carrinho.service.CarrinhoService;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoResumDto;
 import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
-import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
-import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
+import io.github.arthur32p.ECommerceAPI.produto.service.ProdutoService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -38,13 +38,10 @@ class CarrinhoServiceTest {
     private CarrinhoRepository carrinhoRepository;
 
     @Mock
-    private ProdutoRepository produtoRepository;
+    private ProdutoService produtoService;
 
     @Mock
     private CarrinhoMapper carrinhoMapper;
-
-    @Mock
-    private UserRepository userRepository;
 
     @InjectMocks
     private CarrinhoService carrinhoService;
@@ -54,15 +51,15 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
-        Produto produto = new Produto(UUID.randomUUID(), "Teclado Mecânico", "Switch Blue", new BigDecimal("50.00"), 10, "https://img.com/1", true);
-        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.getId(), 3);
+        ProdutoResumDto produto = new ProdutoResumDto(UUID.randomUUID(), "Teclado Mecânico", new BigDecimal("50.00"));
+        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.id(), 3);
         CarrinhoResponseDto expectedResponse = new CarrinhoResponseDto(carrinho.getId(), user.getId(), List.of(), new BigDecimal("150.00"));
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
-        when(produtoRepository.findById(produto.getId())).thenReturn(Optional.of(produto));
+        when(produtoService.buscarPorIdValidandoEstoque(produto.id(), 3)).thenReturn(produto);
         when(carrinhoRepository.save(carrinho)).thenReturn(carrinho);
         when(carrinhoMapper.toDto(carrinho)).thenReturn(expectedResponse);
 
@@ -70,33 +67,36 @@ class CarrinhoServiceTest {
 
         assertEquals(expectedResponse, response);
         assertEquals(1, carrinho.getItens().size());
+        assertEquals(produto.id(), carrinho.getItens().getFirst().getProdutoId());
+        assertEquals(produto.nome(), carrinho.getItens().getFirst().getNomeProduto());
         assertEquals(3, carrinho.getItens().getFirst().getQuantidade());
         assertEquals(new BigDecimal("50.00"), carrinho.getItens().getFirst().getPrecoUnitario());
         assertEquals(new BigDecimal("150.00"), carrinho.getValorTotal());
+        verify(produtoService).buscarPorIdValidandoEstoque(produto.id(), 3);
         verify(carrinhoRepository).save(carrinho);
         verify(carrinhoMapper).toDto(carrinho);
-        verify(userRepository, never()).getReferenceById(any());
     }
 
     @Test
     void deveCriarNovoCarrinhoEAdicionarItemQuandoUsuarioNaoPossuirCarrinho() {
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
-        Produto produto = new Produto(UUID.randomUUID(), "Mouse", "Mouse Gamer", new BigDecimal("80.00"), 5, "https://img.com/2", true);
-        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.getId(), 2);
+        ProdutoResumDto produto = new ProdutoResumDto(UUID.randomUUID(), "Mouse", new BigDecimal("80.00"));
+        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.id(), 2);
         CarrinhoResponseDto expectedResponse = new CarrinhoResponseDto(UUID.randomUUID(), user.getId(), List.of(), new BigDecimal("160.00"));
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.empty());
-        when(userRepository.getReferenceById(userAuthenticated.getId())).thenReturn(user);
         when(carrinhoRepository.save(any(Carrinho.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(produtoRepository.findById(produto.getId())).thenReturn(Optional.of(produto));
+        when(produtoService.buscarPorIdValidandoEstoque(produto.id(), 2)).thenReturn(produto);
         when(carrinhoMapper.toDto(any(Carrinho.class))).thenReturn(expectedResponse);
 
         CarrinhoResponseDto response = carrinhoService.adicionarItem(userAuthenticated, dto);
 
         assertEquals(expectedResponse, response);
-        verify(userRepository).getReferenceById(userAuthenticated.getId());
-        verify(carrinhoRepository, times(2)).save(any(Carrinho.class));
+        verify(produtoService).buscarPorIdValidandoEstoque(produto.id(), 2);
+        ArgumentCaptor<Carrinho> carrinhoCaptor = ArgumentCaptor.forClass(Carrinho.class);
+        verify(carrinhoRepository, times(2)).save(carrinhoCaptor.capture());
+        assertEquals(userAuthenticated.getId(), carrinhoCaptor.getValue().getUserId());
         verify(carrinhoMapper).toDto(any(Carrinho.class));
     }
 
@@ -105,18 +105,18 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
-        Produto produto = new Produto(UUID.randomUUID(), "Monitor", "Monitor 27", new BigDecimal("25.00"), 10, "https://img.com/3", true);
-        ItemCarrinho itemExistente = new ItemCarrinho(UUID.randomUUID(), carrinho, produto, 2, new BigDecimal("25.00"));
+        ProdutoResumDto produto = new ProdutoResumDto(UUID.randomUUID(), "Monitor", new BigDecimal("25.00"));
+        ItemCarrinho itemExistente = new ItemCarrinho(UUID.randomUUID(), carrinho, produto.id(), produto.nome(), 2, new BigDecimal("25.00"));
         carrinho.getItens().add(itemExistente);
 
-        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.getId(), 3);
+        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.id(), 3);
         CarrinhoResponseDto expectedResponse = new CarrinhoResponseDto(carrinho.getId(), user.getId(), List.of(), new BigDecimal("125.00"));
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
-        when(produtoRepository.findById(produto.getId())).thenReturn(Optional.of(produto));
+        when(produtoService.buscarPorIdValidandoEstoque(produto.id(), 5)).thenReturn(produto);
         when(carrinhoRepository.save(carrinho)).thenReturn(carrinho);
         when(carrinhoMapper.toDto(carrinho)).thenReturn(expectedResponse);
 
@@ -126,6 +126,7 @@ class CarrinhoServiceTest {
         assertEquals(1, carrinho.getItens().size());
         assertEquals(5, itemExistente.getQuantidade());
         assertEquals(new BigDecimal("125.00"), carrinho.getValorTotal());
+        verify(produtoService).buscarPorIdValidandoEstoque(produto.id(), 5);
         verify(carrinhoRepository).save(carrinho);
         verify(carrinhoMapper).toDto(carrinho);
     }
@@ -135,21 +136,23 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
-        Produto produto = new Produto(UUID.randomUUID(), "Headset", "Headset USB", new BigDecimal("100.00"), 5, "https://img.com/4", true);
-        ItemCarrinho itemExistente = new ItemCarrinho(UUID.randomUUID(), carrinho, produto, 4, new BigDecimal("100.00"));
+        UUID produtoId = UUID.randomUUID();
+        ItemCarrinho itemExistente = new ItemCarrinho(UUID.randomUUID(), carrinho, produtoId, "Headset", 4, new BigDecimal("100.00"));
         carrinho.getItens().add(itemExistente);
 
-        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produto.getId(), 2);
+        ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produtoId, 2);
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
-        when(produtoRepository.findById(produto.getId())).thenReturn(Optional.of(produto));
+        when(produtoService.buscarPorIdValidandoEstoque(produtoId, 6))
+                .thenThrow(new EstoqueInsuficienteException("Estoque insuficiente para o produto: Headset"));
 
         assertThrows(EstoqueInsuficienteException.class, () -> carrinhoService.adicionarItem(userAuthenticated, dto));
 
         assertEquals(4, itemExistente.getQuantidade());
+        verify(produtoService).buscarPorIdValidandoEstoque(produtoId, 6);
         verify(carrinhoRepository, never()).save(any());
         verify(carrinhoMapper, never()).toDto(any());
     }
@@ -159,17 +162,19 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         UUID produtoInexistenteId = UUID.randomUUID();
         ItemCarrinhoRequestDto dto = new ItemCarrinhoRequestDto(produtoInexistenteId, 1);
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
-        when(produtoRepository.findById(produtoInexistenteId)).thenReturn(Optional.empty());
+        when(produtoService.buscarPorIdValidandoEstoque(produtoInexistenteId, 1))
+                .thenThrow(new EntityNotFoundException("Produto não encontrado"));
 
         assertThrows(EntityNotFoundException.class, () -> carrinhoService.adicionarItem(userAuthenticated, dto));
 
+        verify(produtoService).buscarPorIdValidandoEstoque(produtoInexistenteId, 1);
         verify(carrinhoRepository, never()).save(any());
         verify(carrinhoMapper, never()).toDto(any());
     }
@@ -179,18 +184,19 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         UUID itemId = UUID.randomUUID();
-        Produto produto = new Produto(UUID.randomUUID(), "SSD", "SSD 1TB", new BigDecimal("30.00"), 10, "https://img.com/5", true);
-        ItemCarrinho item = new ItemCarrinho(itemId, carrinho, produto, 2, new BigDecimal("30.00"));
+        ProdutoResumDto produto = new ProdutoResumDto(UUID.randomUUID(), "SSD", new BigDecimal("30.00"));
+        ItemCarrinho item = new ItemCarrinho(itemId, carrinho, produto.id(), produto.nome(), 2, new BigDecimal("30.00"));
         carrinho.getItens().add(item);
 
         AtualizarQuantidadeItemDto dto = new AtualizarQuantidadeItemDto(5);
         CarrinhoResponseDto expectedResponse = new CarrinhoResponseDto(carrinho.getId(), user.getId(), List.of(), new BigDecimal("150.00"));
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
+        when(produtoService.buscarPorIdValidandoEstoque(produto.id(), 5)).thenReturn(produto);
         when(carrinhoRepository.save(carrinho)).thenReturn(carrinho);
         when(carrinhoMapper.toDto(carrinho)).thenReturn(expectedResponse);
 
@@ -199,6 +205,7 @@ class CarrinhoServiceTest {
         assertEquals(expectedResponse, response);
         assertEquals(5, item.getQuantidade());
         assertEquals(new BigDecimal("150.00"), carrinho.getValorTotal());
+        verify(produtoService).buscarPorIdValidandoEstoque(produto.id(), 5);
         verify(carrinhoRepository).save(carrinho);
         verify(carrinhoMapper).toDto(carrinho);
     }
@@ -208,21 +215,24 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         UUID itemId = UUID.randomUUID();
-        Produto produto = new Produto(UUID.randomUUID(), "SSD", "SSD 1TB", new BigDecimal("30.00"), 4, "https://img.com/5", true);
-        ItemCarrinho item = new ItemCarrinho(itemId, carrinho, produto, 2, new BigDecimal("30.00"));
+        UUID produtoId = UUID.randomUUID();
+        ItemCarrinho item = new ItemCarrinho(itemId, carrinho, produtoId, "SSD", 2, new BigDecimal("30.00"));
         carrinho.getItens().add(item);
 
         AtualizarQuantidadeItemDto dto = new AtualizarQuantidadeItemDto(6);
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
+        when(produtoService.buscarPorIdValidandoEstoque(produtoId, 6))
+                .thenThrow(new EstoqueInsuficienteException("Estoque insuficiente para o produto: SSD"));
 
         assertThrows(EstoqueInsuficienteException.class, () -> carrinhoService.atualizarCarrinho(userAuthenticated, itemId, dto));
 
         assertEquals(2, item.getQuantidade());
+        verify(produtoService).buscarPorIdValidandoEstoque(produtoId, 6);
         verify(carrinhoRepository, never()).save(any());
         verify(carrinhoMapper, never()).toDto(any());
     }
@@ -232,7 +242,7 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         UUID itemInexistenteId = UUID.randomUUID();
@@ -242,6 +252,7 @@ class CarrinhoServiceTest {
 
         assertThrows(EntityNotFoundException.class, () -> carrinhoService.atualizarCarrinho(userAuthenticated, itemInexistenteId, dto));
 
+        verifyNoInteractions(produtoService);
         verify(carrinhoRepository, never()).save(any());
         verify(carrinhoMapper, never()).toDto(any());
     }
@@ -251,12 +262,11 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         UUID itemId = UUID.randomUUID();
-        Produto produto = new Produto(UUID.randomUUID(), "Mousepad", "Mousepad XL", new BigDecimal("40.00"), 10, "https://img.com/6", true);
-        ItemCarrinho item = new ItemCarrinho(itemId, carrinho, produto, 2, new BigDecimal("40.00"));
+        ItemCarrinho item = new ItemCarrinho(itemId, carrinho, UUID.randomUUID(), "Mousepad", 2, new BigDecimal("40.00"));
         carrinho.getItens().add(item);
         carrinho.setValorTotal(new BigDecimal("80.00"));
 
@@ -274,7 +284,7 @@ class CarrinhoServiceTest {
         Carrinho carrinho = new Carrinho();
         carrinho.setId(UUID.randomUUID());
         User user = new User(UUID.randomUUID(), "Arthur", "teste@gmail.com", "senha123", Role.USER);
-        carrinho.setUser(user);
+        carrinho.setUserId(user.getId());
         UserAuthenticated userAuthenticated = new UserAuthenticated(user);
 
         when(carrinhoRepository.findByUserId(userAuthenticated.getId())).thenReturn(Optional.of(carrinho));
@@ -294,5 +304,57 @@ class CarrinhoServiceTest {
         assertThrows(EntityNotFoundException.class, () -> carrinhoService.buscarCarrinho(userAuthenticated));
 
         verify(carrinhoMapper, never()).toDto(any());
+    }
+
+    @Test
+    void deveBuscarEntidadeCarrinhoPorUserIdQuandoExistir() {
+        UUID userId = UUID.randomUUID();
+        Carrinho carrinho = new Carrinho();
+        carrinho.setId(UUID.randomUUID());
+
+        when(carrinhoRepository.findByUserId(userId)).thenReturn(Optional.of(carrinho));
+
+        Carrinho resultado = carrinhoService.buscarEntidadePorUserId(userId);
+
+        assertEquals(carrinho, resultado);
+        verify(carrinhoRepository).findByUserId(userId);
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoCarrinhoNaoForEncontradoAoBuscarEntidadePorUserId() {
+        UUID userId = UUID.randomUUID();
+
+        when(carrinhoRepository.findByUserId(userId)).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class, () -> carrinhoService.buscarEntidadePorUserId(userId));
+    }
+
+    @Test
+    void deveLimparCarrinhoQuandoExistir() {
+        UUID userId = UUID.randomUUID();
+        Carrinho carrinho = new Carrinho();
+        carrinho.setId(UUID.randomUUID());
+        ItemCarrinho item = new ItemCarrinho(UUID.randomUUID(), carrinho, UUID.randomUUID(), "Mousepad", 2, new BigDecimal("40.00"));
+        carrinho.getItens().add(item);
+        carrinho.setValorTotal(new BigDecimal("80.00"));
+
+        when(carrinhoRepository.findByUserId(userId)).thenReturn(Optional.of(carrinho));
+
+        carrinhoService.limparCarrinho(userId);
+
+        assertTrue(carrinho.getItens().isEmpty());
+        assertEquals(BigDecimal.ZERO, carrinho.getValorTotal());
+        verify(carrinhoRepository).save(carrinho);
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoCarrinhoNaoForEncontradoAoLimpar() {
+        UUID userId = UUID.randomUUID();
+
+        when(carrinhoRepository.findByUserId(userId)).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class, () -> carrinhoService.limparCarrinho(userId));
+
+        verify(carrinhoRepository, never()).save(any());
     }
 }

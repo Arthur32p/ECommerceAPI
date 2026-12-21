@@ -10,10 +10,8 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CarrinhoMapper {
 
-    @Mapping(target = "userId", source = "user.id")
     CarrinhoResponseDto toDto(Carrinho carrinho);
 
-    @Mapping(target = "produtoId", source = "produto.id")
-    @Mapping(target = "produtoNome", source = "produto.nome")
+    @Mapping(target = "produtoNome", source = "nomeProduto")
     ItemCarrinhoResponseDto toItemDTO(ItemCarrinho item);
 }

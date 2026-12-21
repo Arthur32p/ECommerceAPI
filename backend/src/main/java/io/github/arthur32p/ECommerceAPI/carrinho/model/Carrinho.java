@@ -1,6 +1,5 @@
 package io.github.arthur32p.ECommerceAPI.carrinho.model;
 
-import io.github.arthur32p.ECommerceAPI.auth.model.User;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,7 +13,6 @@ import java.util.UUID;
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@ToString(exclude = "user")
 public class Carrinho {
 
     @Id
@@ -22,9 +20,8 @@ public class Carrinho {
     @EqualsAndHashCode.Include
     private UUID id;
 
-    @OneToOne
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
-    private User user;
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
 
     @Column(name = "valor_total")
     private BigDecimal valorTotal = BigDecimal.ZERO;

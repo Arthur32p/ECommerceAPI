@@ -2,6 +2,8 @@ package io.github.arthur32p.ECommerceAPI.produto.service;
 
 import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoRequestDto;
 import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoResponseDto;
+import io.github.arthur32p.ECommerceAPI.produto.dto.ProdutoResumDto;
+import io.github.arthur32p.ECommerceAPI.produto.exception.EstoqueInsuficienteException;
 import io.github.arthur32p.ECommerceAPI.produto.mapper.ProdutoMapper;
 import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import io.github.arthur32p.ECommerceAPI.produto.repository.ProdutoRepository;
@@ -84,6 +86,37 @@ public class ProdutoService {
         Produto produtoSalvo = produtoRepository.save(produto);
 
         return produtoMapper.toResponse(produtoSalvo);
+    }
+
+    @Transactional
+    public void baixarEstoque(UUID produtoId, int quantidade) {
+        Produto produto = produtoRepository.findById(produtoId)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado com o ID: " + produtoId));
+
+        if (produto.getQuantidadeEstoque() < quantidade) {
+            throw new EstoqueInsuficienteException("Estoque insuficiente para o produto: " + produto.getNome());
+        }
+
+        int novoEstoque = produto.getQuantidadeEstoque() - quantidade;
+        produto.setQuantidadeEstoque(novoEstoque);
+
+        if (novoEstoque == 0) {
+            produto.setAtivo(false);
+        }
+
+        produtoRepository.save(produto);
+    }
+
+    @Transactional(readOnly = true)
+    public ProdutoResumDto buscarPorIdValidandoEstoque(UUID produtoId, int quantidadeDesejada) {
+        Produto produto = produtoRepository.findById(produtoId)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado"));
+
+        if (produto.getQuantidadeEstoque() < quantidadeDesejada) {
+            throw new EstoqueInsuficienteException("Estoque insuficiente para o produto: " + produto.getNome());
+        }
+
+        return new ProdutoResumDto(produto.getId(), produto.getNome(), produto.getPreco());
     }
 
 }

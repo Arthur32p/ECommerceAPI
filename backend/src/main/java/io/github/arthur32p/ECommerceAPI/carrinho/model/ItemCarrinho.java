@@ -1,6 +1,5 @@
 package io.github.arthur32p.ECommerceAPI.carrinho.model;
 
-import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,9 +23,11 @@ public class ItemCarrinho {
     @JoinColumn(name = "carrinho_id", nullable = false)
     private Carrinho carrinho;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "produto_id", nullable = false)
-    private Produto produto;
+    @Column(name = "produto_id", nullable = false)
+    private UUID produtoId;
+
+    @Column(name = "nome_produto", nullable = false)
+    private String nomeProduto;
 
     @Column(nullable = false)
     private Integer quantidade;

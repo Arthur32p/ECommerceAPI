@@ -7,13 +7,10 @@ import com.stripe.model.EventDataObjectDeserializer;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
+import io.github.arthur32p.ECommerceAPI.pagamento.dto.CheckoutItem;
+import io.github.arthur32p.ECommerceAPI.pagamento.dto.CheckoutRequest;
+import io.github.arthur32p.ECommerceAPI.pagamento.event.PagamentoConfirmadoEvent;
 import io.github.arthur32p.ECommerceAPI.pagamento.service.PaymentService;
-import io.github.arthur32p.ECommerceAPI.pedido.model.ItemPedido;
-import io.github.arthur32p.ECommerceAPI.pedido.model.Pedido;
-import io.github.arthur32p.ECommerceAPI.pedido.model.StatusPedido;
-import io.github.arthur32p.ECommerceAPI.pedido.repository.PedidoRepository;
-import io.github.arthur32p.ECommerceAPI.produto.model.Produto;
-import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -41,7 +39,7 @@ class PaymentServiceTest {
     private static final String ENDPOINT_SECRET = "whsec_test_secret_key";
 
     @Mock
-    private PedidoRepository pedidoRepository;
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private PaymentService paymentService;
@@ -56,21 +54,16 @@ class PaymentServiceTest {
     @Test
     void deveCriarSessaoCheckoutComParametrosCorretosQuandoPedidoForValido() throws StripeException {
         UUID pedidoId = UUID.randomUUID();
-        Produto notebook = new Produto(UUID.randomUUID(), "Notebook", "Notebook Pro", new BigDecimal("1999.90"), 5, "https://img.com/1", true);
-        Produto mouse = new Produto(UUID.randomUUID(), "Mouse", "Mouse Wireless", new BigDecimal("50.00"), 10, "https://img.com/2", true);
-
-        Pedido pedido = new Pedido();
-        pedido.setId(pedidoId);
-        ItemPedido item1 = new ItemPedido(UUID.randomUUID(), pedido, notebook, 1, new BigDecimal("1999.90"));
-        ItemPedido item2 = new ItemPedido(UUID.randomUUID(), pedido, mouse, 2, new BigDecimal("50.00"));
-        pedido.setItens(List.of(item1, item2));
+        CheckoutItem item1 = new CheckoutItem("Notebook", new BigDecimal("1999.90"), 1);
+        CheckoutItem item2 = new CheckoutItem("Mouse", new BigDecimal("50.00"), 2);
+        CheckoutRequest request = new CheckoutRequest(pedidoId, List.of(item1, item2));
 
         Session sessionMock = mock(Session.class);
 
         try (MockedStatic<Session> sessionMockStatic = mockStatic(Session.class)) {
             sessionMockStatic.when(() -> Session.create(any(SessionCreateParams.class))).thenReturn(sessionMock);
 
-            Session resultado = paymentService.criarSessaoCheckout(pedido);
+            Session resultado = paymentService.criarSessaoCheckout(request);
 
             assertEquals(sessionMock, resultado);
 
@@ -99,16 +92,11 @@ class PaymentServiceTest {
     }
 
     @Test
-    void deveAtualizarStatusPedidoParaPagoQuandoWebhookConfirmarPagamento() throws SignatureVerificationException {
+    void devePublicarEventoQuandoWebhookConfirmarPagamento() throws SignatureVerificationException {
         String payload = "{\"id\":\"evt_123\"}";
         String sigHeader = "t=123456,v1=assinatura_valida";
         String sessionId = "cs_test_123";
 
-        Pedido pedido = new Pedido();
-        pedido.setId(UUID.randomUUID());
-        pedido.setStatus(StatusPedido.PENDENTE);
-        pedido.setStripePaymentIntentId(sessionId);
-
         Event eventMock = mock(Event.class);
         EventDataObjectDeserializer deserializerMock = mock(EventDataObjectDeserializer.class);
         Session sessionMock = mock(Session.class);
@@ -117,7 +105,6 @@ class PaymentServiceTest {
         when(eventMock.getDataObjectDeserializer()).thenReturn(deserializerMock);
         when(deserializerMock.getObject()).thenReturn(Optional.of(sessionMock));
         when(sessionMock.getId()).thenReturn(sessionId);
-        when(pedidoRepository.findByStripePaymentIntentId(sessionId)).thenReturn(Optional.of(pedido));
 
         try (MockedStatic<Webhook> webhookMockStatic = mockStatic(Webhook.class)) {
             webhookMockStatic.when(() -> Webhook.constructEvent(payload, sigHeader, ENDPOINT_SECRET))
@@ -125,42 +112,7 @@ class PaymentServiceTest {
 
             paymentService.processarWebhookStripe(payload, sigHeader);
 
-            assertEquals(StatusPedido.PAGO, pedido.getStatus());
-            verify(pedidoRepository).findByStripePaymentIntentId(sessionId);
-            verify(pedidoRepository).save(pedido);
-        }
-    }
-
-    @Test
-    void deveManterIdempotenciaQuandoWebhookForRecebidoParaPedidoJaPago() throws SignatureVerificationException {
-        String payload = "{\"id\":\"evt_repetido\"}";
-        String sigHeader = "t=123456,v1=assinatura_valida";
-        String sessionId = "cs_test_123";
-
-        Pedido pedido = new Pedido();
-        pedido.setId(UUID.randomUUID());
-        pedido.setStatus(StatusPedido.PAGO);
-        pedido.setStripePaymentIntentId(sessionId);
-
-        Event eventMock = mock(Event.class);
-        EventDataObjectDeserializer deserializerMock = mock(EventDataObjectDeserializer.class);
-        Session sessionMock = mock(Session.class);
-
-        when(eventMock.getType()).thenReturn("checkout.session.completed");
-        when(eventMock.getDataObjectDeserializer()).thenReturn(deserializerMock);
-        when(deserializerMock.getObject()).thenReturn(Optional.of(sessionMock));
-        when(sessionMock.getId()).thenReturn(sessionId);
-        when(pedidoRepository.findByStripePaymentIntentId(sessionId)).thenReturn(Optional.of(pedido));
-
-        try (MockedStatic<Webhook> webhookMockStatic = mockStatic(Webhook.class)) {
-            webhookMockStatic.when(() -> Webhook.constructEvent(payload, sigHeader, ENDPOINT_SECRET))
-                    .thenReturn(eventMock);
-
-            paymentService.processarWebhookStripe(payload, sigHeader);
-
-            assertEquals(StatusPedido.PAGO, pedido.getStatus());
-            verify(pedidoRepository).findByStripePaymentIntentId(sessionId);
-            verify(pedidoRepository, never()).save(any());
+            verify(eventPublisher).publishEvent(new PagamentoConfirmadoEvent(sessionId));
         }
     }
 
@@ -172,36 +124,7 @@ class PaymentServiceTest {
         assertThrows(SignatureVerificationException.class,
                 () -> paymentService.processarWebhookStripe(payload, sigHeaderInvalido));
 
-        verify(pedidoRepository, never()).findByStripePaymentIntentId(any());
-        verify(pedidoRepository, never()).save(any());
-    }
-
-    @Test
-    void deveLancarExcecaoQuandoPedidoNaoForEncontradoNoWebhook() {
-        String payload = "{\"id\":\"evt_sem_pedido\"}";
-        String sigHeader = "t=123456,v1=assinatura_valida";
-        String sessionId = "cs_inexistente";
-
-        Event eventMock = mock(Event.class);
-        EventDataObjectDeserializer deserializerMock = mock(EventDataObjectDeserializer.class);
-        Session sessionMock = mock(Session.class);
-
-        when(eventMock.getType()).thenReturn("checkout.session.completed");
-        when(eventMock.getDataObjectDeserializer()).thenReturn(deserializerMock);
-        when(deserializerMock.getObject()).thenReturn(Optional.of(sessionMock));
-        when(sessionMock.getId()).thenReturn(sessionId);
-        when(pedidoRepository.findByStripePaymentIntentId(sessionId)).thenReturn(Optional.empty());
-
-        try (MockedStatic<Webhook> webhookMockStatic = mockStatic(Webhook.class)) {
-            webhookMockStatic.when(() -> Webhook.constructEvent(payload, sigHeader, ENDPOINT_SECRET))
-                    .thenReturn(eventMock);
-
-            assertThrows(EntityNotFoundException.class,
-                    () -> paymentService.processarWebhookStripe(payload, sigHeader));
-
-            verify(pedidoRepository).findByStripePaymentIntentId(sessionId);
-            verify(pedidoRepository, never()).save(any());
-        }
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
@@ -218,7 +141,7 @@ class PaymentServiceTest {
 
             paymentService.processarWebhookStripe(payload, sigHeader);
 
-            verifyNoInteractions(pedidoRepository);
+            verifyNoInteractions(eventPublisher);
         }
     }
 }
